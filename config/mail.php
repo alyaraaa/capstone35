@@ -19,6 +19,14 @@ if ($mailFromName === null || str_contains($mailFromName, '${')) {
     $mailFromName = $cleanMailEnv('APP_NAME', '774 HUB') ?? '774 HUB';
 }
 
+$mailPort = (int) ($cleanMailEnv('MAIL_PORT', '2525') ?? 2525);
+$rawMailScheme = strtolower($cleanMailEnv('MAIL_SCHEME') ?? $cleanMailEnv('MAIL_ENCRYPTION') ?? '');
+$mailScheme = match ($rawMailScheme) {
+    '', 'tls', 'starttls', 'smtp' => $mailPort === 465 ? 'smtps' : null,
+    'ssl', 'smtps' => 'smtps',
+    default => $rawMailScheme,
+};
+
 return [
 
     /*
@@ -58,13 +66,13 @@ return [
 
         'smtp' => [
             'transport' => 'smtp',
-            'scheme' => $cleanMailEnv('MAIL_SCHEME'),
+            'scheme' => $mailScheme,
             'url' => $cleanMailEnv('MAIL_URL'),
             'host' => $cleanMailEnv('MAIL_HOST', '127.0.0.1') ?? '127.0.0.1',
-            'port' => (int) ($cleanMailEnv('MAIL_PORT', '2525') ?? 2525),
+            'port' => $mailPort,
             'username' => $cleanMailEnv('MAIL_USERNAME'),
             'password' => $cleanMailEnv('MAIL_PASSWORD'),
-            'timeout' => max(3, (int) ($cleanMailEnv('MAIL_TIMEOUT', '8') ?? 8)),
+            'timeout' => max(3, (int) ($cleanMailEnv('MAIL_TIMEOUT', '10') ?? 10)),
             'local_domain' => $cleanMailEnv('MAIL_EHLO_DOMAIN') ?? parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST),
         ],
 

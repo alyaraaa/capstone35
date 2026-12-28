@@ -56,7 +56,8 @@ class WhatsAppInvoiceNotifier implements InvoiceNotifier
         $apiUrl = trim((string) config('services.whatsapp.api_url', 'https://api.fonnte.com/send'))
             ?: 'https://api.fonnte.com/send';
 
-        $response = Http::timeout(6)
+        $response = Http::connectTimeout(6)
+            ->timeout(12)
             ->asForm()
             ->withHeaders([
                 'Authorization' => $token,
